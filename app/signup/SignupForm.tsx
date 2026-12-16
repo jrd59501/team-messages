@@ -34,7 +34,7 @@ export default function SignupForm() {
         {pending ? "Signing up..." : "Sign up"}
       </button>
       <p className="text-sm text-neutral-400">
-        Have an account? <Link href="/login" className="text-neutral-100 hover:underline">Log in</Link>
+        Have an account? <Link href="/login" className="text-neutral-100 underline underline-offset-4">Log in</Link>
       </p>
     </form>
   );

@@ -6,5 +6,7 @@ const matcher = new RegExpMatcher({
 });
 
 export function hasBadWords(text: string) {
-  return matcher.hasMatch(text);
+  // "f u c k" -> "fuck" so spaced-out words get caught too
+  const squished = text.replace(/\b(?:\w\s){2,}\w\b/g, (match) => match.replace(/\s/g, ""));
+  return matcher.hasMatch(text) || matcher.hasMatch(squished);
 }

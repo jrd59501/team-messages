@@ -30,7 +30,7 @@ export default function LoginForm() {
         {pending ? "Logging in..." : "Log in"}
       </button>
       <p className="text-sm text-neutral-400">
-        No account? <Link href="/signup" className="text-neutral-100 hover:underline">Sign up</Link>
+        No account? <Link href="/signup" className="text-neutral-100 underline underline-offset-4">Sign up</Link>
       </p>
     </form>
   );

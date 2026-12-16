@@ -1,14 +1,21 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import { getClubName } from "@/lib/club";
+import ClubCrest from "@/app/ClubCrest";
 import LoginForm from "./LoginForm";
 
 export default async function LoginPage() {
   if (await getCurrentUser()) redirect("/");
+  const clubName = await getClubName();
 
   return (
     <main className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm">
-        <h1 className="mb-8 text-xl font-semibold">Log in</h1>
+        <div className="mb-10 flex items-center gap-3">
+          <ClubCrest name={clubName} size="lg" />
+          <p className="font-medium text-neutral-300">{clubName}</p>
+        </div>
+        <h1 className="mb-6 text-xl font-semibold">Log in</h1>
         <LoginForm />
       </div>
     </main>

@@ -71,3 +71,16 @@ export async function deleteMessage(formData: FormData) {
   await pool.query("DELETE FROM messages WHERE id = $1 AND user_id = $2", [id, user.id]);
   revalidatePath("/");
 }
+
+export async function togglePin(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "coach") return;
+
+  // Only top-level messages can be pinned
+  const id = Number(formData.get("id"));
+  await pool.query(
+    "UPDATE messages SET pinned = NOT pinned WHERE id = $1 AND parent_id IS NULL",
+    [id]
+  );
+  revalidatePath("/");
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { postMessage, type MessageState } from "@/app/actions/messages";
 
 type Props = {
@@ -11,6 +11,7 @@ type Props = {
 export default function MessageForm({ parentId, onDone }: Props) {
   const [body, setBody] = useState("");
   const [showError, setShowError] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const isReply = parentId !== undefined;
   const inputId = isReply ? `reply-${parentId}` : "new-message";
 
@@ -21,6 +22,8 @@ export default function MessageForm({ parentId, onDone }: Props) {
         setShowError(true);
       } else {
         setBody("");
+        // Shrink the box back down after posting
+        if (textareaRef.current) textareaRef.current.style.height = "auto";
         onDone?.();
       }
       return result;
@@ -29,47 +32,62 @@ export default function MessageForm({ parentId, onDone }: Props) {
   );
 
   return (
-    <form action={formAction} className="flex flex-col gap-2">
+    <form action={formAction}>
       {isReply && <input type="hidden" name="parentId" value={parentId} />}
       <label htmlFor={inputId} className="sr-only">
         {isReply ? "Reply" : "New message"}
       </label>
-      <textarea
-        id={inputId}
-        name="body"
-        rows={isReply ? 2 : 3}
-        required
-        maxLength={2000}
-        value={body}
-        onChange={(e) => {
-          setBody(e.target.value);
-          setShowError(false);
-        }}
-        placeholder={isReply ? "Write a reply" : "Write a message"}
-        className="resize-none rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-neutral-100 outline-none placeholder:text-neutral-500 focus:border-neutral-500"
-      />
+
+      <div className="rounded-lg border border-neutral-800 bg-neutral-900 transition-colors focus-within:border-neutral-600">
+        <textarea
+          ref={textareaRef}
+          id={inputId}
+          name="body"
+          rows={isReply ? 1 : 2}
+          required
+          maxLength={2000}
+          value={body}
+          onChange={(e) => {
+            setBody(e.target.value);
+            setShowError(false);
+            // Grow the box to fit what's typed
+            e.target.style.height = "auto";
+            e.target.style.height = `${e.target.scrollHeight}px`;
+          }}
+          onKeyDown={(e) => {
+            // Ctrl+Enter (or Cmd+Enter on Mac) posts
+            if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+              e.preventDefault();
+              e.currentTarget.form?.requestSubmit();
+            }
+          }}
+          placeholder={isReply ? "Write a reply" : "Write a message"}
+          className="block max-h-80 w-full resize-none bg-transparent px-3 pt-3 text-neutral-100 outline-none placeholder:text-neutral-500"
+        />
+
+        <div className="flex items-center justify-end gap-2 px-2 pb-2">
+          {isReply && (
+            <button
+              type="button"
+              onClick={onDone}
+              className="rounded-md px-3 py-1.5 text-sm text-neutral-400 hover:text-neutral-100"
+            >
+              Cancel
+            </button>
+          )}
+          <button
+            disabled={pending || !body.trim()}
+            title="Ctrl+Enter"
+            className="rounded-md bg-white px-3 py-1.5 text-sm font-medium text-neutral-950 hover:bg-neutral-200 disabled:opacity-30"
+          >
+            {pending ? "Posting..." : isReply ? "Reply" : "Post"}
+          </button>
+        </div>
+      </div>
 
       {showError && state?.error && (
-        <p role="alert" className="text-sm text-red-400">{state.error}</p>
+        <p role="alert" className="mt-2 text-sm text-red-400">{state.error}</p>
       )}
-
-      <div className="flex justify-end gap-2">
-        {isReply && (
-          <button
-            type="button"
-            onClick={onDone}
-            className="rounded-md px-3 py-1.5 text-sm text-neutral-400 hover:text-neutral-100"
-          >
-            Cancel
-          </button>
-        )}
-        <button
-          disabled={pending || !body.trim()}
-          className="rounded-md bg-white px-4 py-1.5 text-sm font-medium text-neutral-950 hover:bg-neutral-200 disabled:opacity-40"
-        >
-          {pending ? "Posting..." : isReply ? "Reply" : "Post"}
-        </button>
-      </div>
     </form>
   );
 }

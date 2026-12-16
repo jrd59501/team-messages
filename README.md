@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Team Messages
 
-## Getting Started
+A private message board for a youth sports club. Coaches and parents post updates in one place instead of group texts and Facebook, and every message stays saved so anyone can scroll back.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Only emails on the club's approved member list can sign up
+- Each member is a coach or a parent, shown on every post
+- Post, edit, and delete your own messages, and reply to any message
+- Coaches can pin messages to the top and rename the club
+- Swear words and slurs are blocked, including spaced-out and l33t versions
+- Messages are grouped by day, newest first
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Next.js 16 (App Router, server actions) with TypeScript
+- Tailwind CSS 4
+- PostgreSQL with the `pg` package and plain SQL
+- bcrypt for passwords, session tokens in httpOnly cookies
+- Docker, deployed on Azure Container Apps with Azure Database for PostgreSQL
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Security
 
-## Learn More
+- All SQL uses parameters, never pasted-in text
+- Edit, delete, pin, and settings are checked on the server, not just hidden in the UI
+- Login locks an email for 15 minutes after 5 wrong passwords
+- Security headers (no framing, HSTS, nosniff)
+- Database password stored as an Azure secret
 
-To learn more about Next.js, take a look at the following resources:
+## Run it locally
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Create the database and load the tables:
+   ```bash
+   createdb team_messages
+   psql -d team_messages -f db/schema.sql -f db/seed.sql
+   ```
+2. Copy `.env.example` to `.env.local` and set `DATABASE_URL`
+3. Install and start:
+   ```bash
+   npm install
+   npm run dev
+   ```
+4. Sign up with one of the emails in `db/seed.sql`, like `coach@team.test`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Database changes
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`db/schema.sql` is the full schema for a new database. `db/002_club_and_pins.sql` updates an older database that was made before pins and club settings.

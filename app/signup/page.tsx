@@ -6,10 +6,11 @@ export default async function SignupPage() {
   if (await getCurrentUser()) redirect("/");
 
   return (
-    <main className="mx-auto mt-24 w-full max-w-sm px-4">
-      <h1 className="mb-6 text-2xl font-semibold">Sign up</h1>
-      <SignupForm />
+    <main className="flex min-h-screen items-center justify-center px-4">
+      <div className="w-full max-w-sm">
+        <h1 className="mb-8 text-xl font-semibold">Sign up</h1>
+        <SignupForm />
+      </div>
     </main>
   );
 }
-

@@ -6,10 +6,11 @@ export default async function LoginPage() {
   if (await getCurrentUser()) redirect("/");
 
   return (
-    <main className="mx-auto mt-24 w-full max-w-sm px-4">
-      <h1 className="mb-6 text-2xl font-semibold">Log in</h1>
-      <LoginForm />
+    <main className="flex min-h-screen items-center justify-center px-4">
+      <div className="w-full max-w-sm">
+        <h1 className="mb-8 text-xl font-semibold">Log in</h1>
+        <LoginForm />
+      </div>
     </main>
   );
 }
-

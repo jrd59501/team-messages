@@ -24,7 +24,22 @@ export async function postMessage(prev: MessageState, formData: FormData): Promi
   const error = checkBody(body);
   if (error) return { error };
 
-  await pool.query("INSERT INTO messages (user_id, body) VALUES ($1, $2)", [user.id, body]);
+  // Replies point at a top-level message (one level deep only)
+  const parentValue = formData.get("parentId");
+  const parentId = parentValue ? Number(parentValue) : null;
+
+  if (parentId) {
+    const parent = await pool.query(
+      "SELECT id FROM messages WHERE id = $1 AND parent_id IS NULL",
+      [parentId]
+    );
+    if (parent.rows.length === 0) return { error: "That message no longer exists." };
+  }
+
+  await pool.query(
+    "INSERT INTO messages (user_id, body, parent_id) VALUES ($1, $2, $3)",
+    [user.id, body, parentId]
+  );
   revalidatePath("/");
   return { error: null };
 }
